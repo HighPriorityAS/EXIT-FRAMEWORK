@@ -6,6 +6,8 @@ on:
       - '**/*.css'
       - 'assets/mission-operations-map.svg'
       - 'validate.py'
+      - 'mission-transition.js'
+      - 'tests/mission-transition-*.js'
       - '.github/workflows/mission-copy-qa.yml'
 permissions:
   contents: read
@@ -97,6 +99,14 @@ jobs:
             console.log('PASS: responsive mission smoke test at 390 / 768 / 1440');
           })().catch(e => { console.error(e); process.exit(1); });
           JS
+      - name: Verify Mission Transition learning flow
+        run: |
+          node tests/mission-transition-core.js
+          python -m http.server 4174 > /tmp/mission-transition-site.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4174/mission-transition.html >/dev/null && break; sleep 1; done
+          node tests/mission-transition-browser.js
       - name: Upload visual QA screenshots
         if: always()
         uses: actions/upload-artifact@v4

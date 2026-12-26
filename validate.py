@@ -18,6 +18,7 @@ CORE_MANIFEST_FILES = (
     'portal-hero.css',
     'launch-loop.css',
     'site.js',
+    'mission-transition.js',
     'launch-config.js',
     'launch-metrics.js',
     'conversion.js',
