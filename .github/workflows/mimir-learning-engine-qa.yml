@@ -1,7 +1,5 @@
 name: Mímir Learning Engine RC1 QA
 on:
-  push:
-    branches: ["codex/mimir-learning-engine-rc1"]
   pull_request:
     paths:
       - 'mimir-learning-*.js'
@@ -10,6 +8,10 @@ on:
       - 'tests/mimir-learning-*.js'
       - '.github/workflows/mimir-learning-engine-qa.yml'
       - 'styles.css'
+      - 'framework.html'
+      - 'index.html'
+      - 'privacy.html'
+      - 'tests/mission-transition-*.js'
       - 'validate.py'
 permissions:
   contents: read
@@ -45,6 +47,7 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:4174/mission-transition.html >/dev/null && break; sleep 1; done
           node tests/mission-transition-browser.js
           node tests/mimir-learning-engine-browser.js
+          node tests/mimir-learning-journey-browser.js
       - name: Upload evidence screenshots
         if: always()
         uses: actions/upload-artifact@v4

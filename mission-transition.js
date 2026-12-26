@@ -13,7 +13,7 @@ const validInt=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 const now=()=>new Date().toISOString();
 const newMission=()=>({prediction:null,cases:{},transfer:null,artifact:'',self:'',postConfidence:75,disconfirmer:'',loggedAt:null,review:'',reviewDue:null,caseIndex:0});
 const defaultState=()=>({schema:SCHEMA,version:'0.1.0',gear:'normal',active:0,records:{},history:[]});
-let state=defaultState(), storageAvailable=true, inLedger=false, saveTimer;
+let state=defaultState(), storageAvailable=true, storageBlocked=false, inLedger=false, saveTimer;
 function validAttempt(m,x){
   if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Ugyldig mission-record');
   const a=newMission();
@@ -43,11 +43,13 @@ function validateState(raw){
   st.history=raw.history.map(h=>{const m=MODULES.find(q=>q.id===h?.id);if(!m)throw Error('Ukjent historikk-ID');return {id:m.id,closedAt:limited(h.closedAt,40),attempt:validAttempt(m,h.attempt)}});
   return st;
 }
-try{const saved=localStorage.getItem(KEY);if(saved)state=validateState(JSON.parse(saved));}catch(e){storageAvailable=false;}
+try{const saved=localStorage.getItem(KEY);if(saved){try{state=validateState(JSON.parse(saved));}catch(e){storageBlocked=true;storageAvailable=false;}}}catch(e){storageAvailable=false;}
 const status=(msg)=>{$('storageMsg').textContent=msg;};
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(state));storageAvailable=true;status('Logg lagret i denne nettleseren.');}
-  catch(e){storageAvailable=false;status('Lokal lagring utilgjengelig. Bruk Eksport for å bevare arbeidet.');}
+function save(override=false){
+  clearTimeout(saveTimer);saveTimer=null;
+  if(storageBlocked&&!override){status('Eksisterende logg kunne ikke leses og blir ikke overskrevet. Eksporter nye forsøk eller importer/nullstill eksplisitt.');return false;}
+  try{localStorage.setItem(KEY,JSON.stringify(state));storageAvailable=true;storageBlocked=false;status('Logg lagret i denne nettleseren.');return true;}
+  catch(e){storageAvailable=false;status('Lokal lagring utilgjengelig. Bruk Eksport for å bevare arbeidet.');return false;}
 }
 function getRec(){const m=MODULES[state.active];return state.records[m.id]??(state.records[m.id]=newMission());}
 function labCount(r){return Object.keys(r.cases).length}
@@ -110,7 +112,7 @@ function wireMission(m,r,required){
   const fields=[['artifact','artifact'],['disconfirmer','disconfirmer'],['selfReview','self'],['postConfidence','postConfidence']];
   for(const [id,key] of fields){const a=$(id);if(a)a.addEventListener('input',()=>{const v=key==='postConfidence'?getConfidence(id):a.value;if(key==='postConfidence'&&!validInt(v,50,100))return;if(r[key]===v)return;
     if(r.loggedAt){if(state.history.length>=120){a.value=r[key];err('logError','Historikkgrense nådd. Eksporter og start med en ny logg.');return;}state.history.push({id:m.id,closedAt:now(),attempt:JSON.parse(JSON.stringify(r))});r.loggedAt=null;r.reviewDue=null;$('logStatus').textContent='Endret utkast. Forrige logg er arkivert; loggfør på nytt.';$('logAttempt').textContent='Lagre læringsnotatet';if($('reviewDueText'))$('reviewDueText').remove();refreshChrome();}
-    r[key]=v;clearTimeout(saveTimer);saveTimer=setTimeout(save,150);});}
+    r[key]=v;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;save();},150);});}
   bind('logAttempt',()=>{const conf=getConfidence('postConfidence');if(!r.artifact.trim()||!r.disconfirmer.trim()||!r.self||!validInt(conf,50,100)){err('logError','Fyll inn forklaring, hva som kan vise at du tok feil, egenvurdering og sikkerhet.');return}
     r.postConfidence=conf;r.loggedAt=now();const days=r.self==='repeat'?1:r.self==='explain'?4:14;r.reviewDue=new Date(Date.now()+days*86400000).toISOString();save();render();focusAt('logStatus');});
   bind('restartMission',()=>{if(r.prediction||r.artifact||r.loggedAt){if(!confirm('Start et nytt forsøk? Dette forsøket beholdes i historikken.'))return;if(state.history.length>=120){alert('Historikkgrense nådd. Eksporter loggen før du renser den.');return;}state.history.push({id:m.id,closedAt:now(),attempt:JSON.parse(JSON.stringify(r))});}state.records[m.id]=newMission();save();render();});
@@ -119,7 +121,7 @@ function renderLedger(){
   let logged=MODULES.filter(priorComplete).length,pass=MODULES.filter(priorPassed).length;
   $('missionContent').innerHTML='<div class="eyebrow">Din progresjon</div><h2>Læringslogg</h2><p class="goal">Loggførte forsøk: '+logged+' · Beståtte selvtester: '+pass+'. Dette er egenregistrert dokumentasjon, ikke sertifisering. En fast selvtest kan være riktig ved gjetting; be en veileder sjekke forklaringen og overføring uavhengig.</p><div class="card"><h3>Mission-status</h3><div class="ledger-cards">'+MODULES.map((m,i)=>{const r=state.records[m.id];return '<div class="ledger-item"><div><strong>'+esc(m.id+' '+m.title)+'</strong><br><span>'+ (priorPassed(m)?'Selvtest bestått':priorComplete(m)?'Forsøk loggført':r?.prediction?'Påbegynt':'Ikke påbegynt')+(LEARNING_UI?' · '+LEARNING.outcomes(m.id,LEARNING_UI.snapshot()).unique+' scenarioer':'')+(r?.reviewDue?' · Repetisjon '+esc(new Date(r.reviewDue).toLocaleDateString('nb-NO')):'')+'</span></div><button data-review-mission="'+i+'">Åpne</button></div>'}).join('')+'</div></div><div class="card"><h3>Veileder: fem kriterier</h3><ol><li>Kan eleven gjenskape modellen uten å se teksten?</li><li>Kan eleven forklare hvorfor mekanismen fungerer?</li><li>Kan eleven skille når den gjelder og ikke gjelder?</li><li>Kan eleven bruke den i et nytt, ukjent tilfelle?</li><li>Justeres sikkerhet når kontrollbevis endres?</li></ol><p class="small">Gå videre når rekonstruksjon og mekanisme er pålitelige, minst én av diskriminering/overføring er pålitelig, og eventuell betydelig overkonfidens er korrigert. Registrer veilederens vurdering separat fra denne loggen.</p></div><div class="card"><h3>Portabel historikk</h3><p>'+state.history.length+' tidligere forsøk arkivert. Manuell eksport inneholder svar, forklaringer, simuleringer og egenvurdering. Du velger selv om du deler filen.</p><div class="actions"><button id="ledgerExport" class="primary">Last ned JSON</button><button id="clearLog" class="ghost">Nullstill lokal logg</button></div></div><button id="resume" class="primary">Tilbake til mission</button>';
   document.querySelectorAll('[data-review-mission]').forEach(b=>b.onclick=()=>openMission(Number(b.dataset.reviewMission)));
-  $('ledgerExport').onclick=download;$('resume').onclick=()=>{inLedger=false;render();};$('clearLog').onclick=()=>{if(confirm('Nullstill all lokal fremdrift, simuleringer og historikk? Eksporter først hvis du vil beholde kopien.')){state=defaultState();if(LEARNING_UI)LEARNING_UI.reset();inLedger=true;save();render();}};
+  $('ledgerExport').onclick=download;$('resume').onclick=()=>{inLedger=false;render();};$('clearLog').onclick=()=>{if(confirm('Nullstill all lokal fremdrift, simuleringer og historikk? Eksporter først hvis du vil beholde kopien.')){clearTimeout(saveTimer);state=defaultState();if(LEARNING_UI)LEARNING_UI.reset();inLedger=true;const saved=save(true);render();if(!saved||LEARNING_UI?.message())status('Nullstilt i denne økten, men ikke bekreftet lagret i nettleseren.');}};
 }
 function download(){
   const blob=new Blob([JSON.stringify({...state,...(LEARNING_UI?{mimirLearning:LEARNING_UI.snapshot()}:{}),exportedAt:now()},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Mission_Transition_Log_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);status('Eksport klargjort. Filen inneholder din lokale læringslogg og eventuelle simuleringer.');
@@ -128,5 +130,7 @@ $('missionSelect').onchange=e=>openMission(Number(e.target.value));
 document.querySelectorAll('[data-gear]').forEach(b=>b.onclick=()=>{state.gear=b.dataset.gear;save();render();});
 $('ledgerBtn').onclick=()=>{inLedger=!inLedger;render();$('missionContent').scrollIntoView({block:'start'});};
 $('exportBtn').onclick=download;$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>32*1024*1024)throw Error('Filen er større enn 32 MB');const raw=JSON.parse(await f.text());const incoming=validateState(raw);const incomingSimulation=LEARNING_UI&&Object.prototype.hasOwnProperty.call(raw,'mimirLearning')?LEARNING.validateState(raw.mimirLearning):null;if(!confirm(incomingSimulation?'Importer læringsloggen og simuleringene, og erstatt lokale data? Eksporter først.':'Importer læringsloggen? Eksisterende simuleringer beholdes dersom filen er fra v0.1.'))return;if(incomingSimulation)LEARNING_UI.replace(incomingSimulation);state=incoming;inLedger=false;save();render();status('Lokal logg importert.');}catch(ex){status('Import avvist: '+String(ex.message).slice(0,180));}finally{e.target.value='';}};
-render();if(!storageAvailable)status('Lokal lagring er utilgjengelig eller eksisterende logg kunne ikke leses. Bruk Eksport.');
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>32*1024*1024)throw Error('Filen er større enn 32 MB');const raw=JSON.parse(await f.text());const incoming=validateState(raw);const incomingSimulation=LEARNING_UI&&Object.prototype.hasOwnProperty.call(raw,'mimirLearning')?LEARNING.validateState(raw.mimirLearning):null;if(!confirm(incomingSimulation?'Importer læringsloggen og simuleringene, og erstatt lokale data? Eksporter først.':'Importer læringsloggen? Eksisterende simuleringer beholdes dersom filen er fra v0.1.'))return;clearTimeout(saveTimer);if(incomingSimulation)LEARNING_UI.replace(incomingSimulation);state=incoming;inLedger=false;const saved=save(true);render();status(saved&&!LEARNING_UI?.message()?'Lokal logg importert.':'Logg importert for denne økten. Lagring ikke bekreftet; eksporter før du lukker.');}catch(ex){status('Import avvist: '+String(ex.message).slice(0,180));}finally{e.target.value='';}};
+render();if(storageBlocked)status('Eksisterende logg kunne ikke leses og blir ikke overskrevet. Eksporter nye forsøk eller importer/nullstill eksplisitt.');else if(!storageAvailable)status('Lokal lagring er utilgjengelig. Bruk Eksport.');
+
+if(typeof window!=='undefined')window.addEventListener('pagehide',()=>{if(saveTimer){clearTimeout(saveTimer);saveTimer=null;save();}});

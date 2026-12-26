@@ -9,7 +9,7 @@ A provider-neutral learning layer over the existing Mission Transition course. R
 - `mimir-learning-ui.js`: reusable accessible DOM adapter, local per-program simulation storage, explicit recommendation action, adaptive advice based on latest prediction distinctness and confidence.
 - `mission-transition.js`: existing course engine and log format; new simulation panel and optional export extension. Legacy v0.1 import preserves simulation history, while a v2 export validates both state shapes before import. Course reset requires confirmation and clears both. Simulation log retains up to 48 attempts per lesson; no automatic silent truncation.
 - `tests/`: original course core and browser regression plus engine core and adaptive learning browser checks.
-- `validate.py`: course assets included in existing manifest. Branch-only standard QA workflow does not deploy.
+- `validate.py`: course assets included in existing manifest. Pull-request standard QA workflow does not deploy.
 
 ## Reuse for another program
 Construct `{schema:"mimir.learning.program.v1", id, title, simulations:[...]}`. Each simulation defines stable id, title, synthetic scenario, one question, 1–5 controls, 2–8 possible outcomes, and explicit ordered rules with conditions, observation, explanation and optional numeric metrics. `create(program)` validates author content including exhaustive reachable conditions; `evaluate(id, inputs)` returns deterministic consequence. `record(state, id, inputs, prediction, confidence)` records a prediction and derives result, never accepting an imported result at face value. `suggest(id, state, gear)` recommends a single counterfactual change without disclosing the answer. Connect `MimirLearningUI.makeController(engine, storage)` to a dedicated container and provide lesson id, learner-selected gear and progress callback.
@@ -25,4 +25,5 @@ No model, telemetry, remote storage, email, account or sync in the course. State
 2. Original 12 learning loops, 36 cases and existing learner log preserved.
 3. Core checks validate calibration, repeats, outcome tampering, authorization boundaries and numeric time.
 4. Real Chromium at 390/768/1440 must pass controls, prediction gate, focus, basic layout, adaptive recommendations, storage, export/import and prior course flow. It does not qualify real mobile hardware or actual learner outcomes.
-5. Review and merge/publish separately; no change to main or existing PR #83 until authorized.
+5. Full end-to-end journey on 390/768/1440: home → Mission Plan → all 12 lessons, 36 lab cases, 24 simulation attempts, complete learning ledger, reload, cancel/reset and fresh-profile JSON import; corrupted local logs are preserved until explicit replacement and failed persistence is disclosed.
+6. The RC1 pull request targets main and includes the earlier PR #83 changes, which remain in their own draft. Do not merge both independently. Merge/publish separately after explicit approval.
