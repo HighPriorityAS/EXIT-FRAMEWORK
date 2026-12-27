@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autonation Mission · The Exit Mission</title>
+<link rel="stylesheet" href="styles.css?v=20260925-system1">
+<style>
+body.lab{background:#101310;color:#f5f3e9;font:17px/1.56 system-ui;margin:0}
+.lab main{max-width:940px;margin:auto;padding:24px 5vw 64px;box-sizing:content-box}
+.lab :is(nav,header,footer,.row){display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lab :is(nav,footer,small,b,output){font:14px/1.5 'Exit Mono',monospace;color:#ffbd69}
+.lab a{text-decoration:underline;text-underline-offset:4px;color:#ffcb8c}
+.lab header{padding:55px 0 30px}
+.lab h1{font:600 clamp(38px,8vw,88px)/.98 system-ui;letter-spacing:-.055em;margin:18px 0}
+.lab h2{font:600 26px/1.2 system-ui;letter-spacing:-.03em;margin:12px 0}
+.lab p,.lab li{max-width:65ch;color:#cdd0c8;margin:12px 0}
+.lab section,.lab details{border-top:1px solid #444940;padding:22px 0}
+.lab summary{cursor:pointer;font-weight:600;font-size:19px}
+.lab button{font:600 16px system-ui;cursor:pointer;background:#ffbc65;color:#171912;border:0;border-radius:6px;padding:14px}
+.lab #device{background:#20251f;border:1px solid #53594c;border-radius:28px;width:158px;height:158px;box-shadow:inset 0 0 0 9px #151815;color:#eee}
+.lab i{display:block;margin:12px auto;width:28px;height:28px;border-radius:50%;background:var(--led,#70f8ba);box-shadow:0 0 30px var(--led,#70f8ba)}
+.lab pre{overflow:auto;color:#dcf7de;font-size:14px;background:#080a08;padding:12px}
+.lab label{display:block;padding:10px 0;cursor:pointer}
+.lab input{appearance:auto;width:18px;height:18px;vertical-align:middle}
+.lab :focus-visible{outline:3px solid white;outline-offset:5px}
+.lab ol{padding-left:22px}
+</style></head>
+<body class="lab"><main>
+<nav><a href="index.html">← EXIT MISSION</a><a href="mission-transition.html">Mission Transition ↗</a></nav>
+<header><div><small>VERKSTED 01 / ESP32</small><h1>Autonation<br>Mission</h1>
+<p>Bygg et fokuslys som virker uten internett.</p></div>
+<button id="device" aria-label="Simuler et knappetrykk"><i></i>Trykk her</button></header>
+<section class="row"><span>Simulator · ett trykk bytter modus</span><output id="state">Grønn · Ledig</output></section>
+<section><b>UTSTYR / 01</b><h2>Én knapp, tre oppdrag</h2>
+<p>Bruk en PC med USB-A og et M5Stack Atom Lite (original ESP32). S3-utgaven har andre pinner. Ingen lodding. Kryss av for det du trenger.</p>
+<label><input type="checkbox" data-price="299" checked> 1 × <a href="https://mrsmart.no/m5atom-lite-esp32-utviklingsmodul-programmerbar-knapp-id881">Atom Lite hos MrSmart</a> · 299 kr</label>
+<label><input type="checkbox" data-price="79" checked> 1 × <a href="https://elkim.no/produkt/elivi-usb-a-til-usb-c-kabel-1m-usb3/">Elivi USB-A til USB-C hos Elkim</a> · 79 kr</label>
+<output id="sum">378 kr før frakt</output>
+<p>Prisobservasjon 27.12.2026. To butikker kan gi to fraktbeløp. Bruk gjerne en datakabel du har. Lenker åpner produktsidene.</p></section>
+<details open><summary>01　Tenn lyset</summary>
+<ol><li>Installer <a href="https://www.arduino.cc/en/software/">Arduino IDE</a>. I Boards Manager installerer du esp32 fra Espressif Systems. Velg ESP32 Dev Module. Installer Adafruit NeoPixel i Library Manager.</li>
+<li>Koble til kortet og velg porten som dukker opp. Mangler porten, sjekk kabel og <a href="https://docs.m5stack.com/en/core/Atom-Lite">produsentens driverinformasjon</a>.</li>
+<li>Last ned skissen under og åpne den i IDE. Godta å lage en mappe med samme navn. Upload erstatter tidligere kode på kortet. Bruk et ledig kort.</li></ol>
+<button id="save">Last ned Fokuslys.ino ↓</button>
+<p>Bestått når lyset starter grønt. Skissen er en prototype som må prøves på fysisk kort.</p></details>
+<details><summary>02　Bygg en fokusbryter</summary><p>Trykk én gang for oransje fokuslys. Hold knappen i to sekunder og slipp. Den skal bare ha byttet én gang. Trykk igjen for blå pause, deretter grønn ledig. Bruk simulatoren øverst som fasit.</p></details>
+<details><summary>03　Test personvern og strømbrudd</summary><p>Les skissen. Finn inngangen G39 og lyset på G27. Se etter nettverkskall, lagring og passord. Koden trenger ingen av delene. Koble PC-en fra nettet etter installasjon, velg pause, trekk ut USB og koble til igjen.</p><p>Bestått når lyset starter grønt og knappen fortsatt virker. Det viser at funksjonen tåler nettutfall og at modusen nullstilles. Det beviser ikke at all radiotrafikk er fraværende.</p></details>
+<details><summary>Kildekode / Arduino</summary><pre id="code">#include &lt;Adafruit_NeoPixel.h&gt;
+Adafruit_NeoPixel led(1, 27, NEO_GRB + NEO_KHZ800);
+int mode = 0;
+bool previous = HIGH, stable = HIGH;
+unsigned long changed = 0;
+
+void showMode() {
+  const uint32_t colors[] = {0x001800, 0x200900, 0x00001c};
+  led.setPixelColor(0, colors[mode]);
+  led.show();
+}
+
+void setup() {
+  pinMode(39, INPUT);
+  led.begin();
+  showMode();
+}
+
+void loop() {
+  bool sample = digitalRead(39);
+  unsigned long now = millis();
+  if (sample != previous) {
+    previous = sample;
+    changed = now;
+  }
+  if (now - changed >= 35 &amp;&amp; stable != sample) {
+    stable = sample;
+    if (stable == LOW) {
+      mode = (mode + 1) % 3;
+      showMode();
+    }
+  }
+}</pre></details>
+<section><b>NESTE FORSØK</b><h2>La en lokal KI foreslå en modus</h2><p>Har du en lokal språkmodell? Gi den en oppdiktet dagsplan og be den velge ledig, fokus eller pause. Vurder svaret og still inn lyset selv. Modellen kjører på PC-en. Kortet styres fortsatt av deg.</p></section>
+<footer><a href="index.html">← Til forsiden</a><span lang="en">Research participation is not sold.</span></footer>
+</main><script>
+const get = id => document.getElementById(id);
+const modes = [['Grønn · Ledig','#70f8ba'],['Oransje · Fokus','#ffa640'],['Blå · Pause','#72acff']];
+let index = 0;
+get('device').onclick = () => {
+  index = (index+1)%3;
+  get('state').textContent = modes[index][0];
+  get('device').style.setProperty('--led',modes[index][1]);
+};
+function total(){
+  get('sum').textContent = [...document.querySelectorAll('[data-price]:checked')]
+    .reduce((sum,box)=>sum+Number(box.dataset.price),0)+' kr før frakt';
+}
+window.addEventListener('pageshow', total);
+document.addEventListener('change',total);
+get('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([get('code').textContent],{type:'text/plain'}));
+  a.download = 'Fokuslys.ino';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+</script></body></html>
