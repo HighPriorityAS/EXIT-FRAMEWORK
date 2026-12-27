@@ -1,0 +1,71 @@
+'use strict';
+const assert=require('node:assert/strict'),E=require('../mimir-learning-engine'),program=require('../mimir-mission-transition-program'),UI=require('../mimir-learning-ui');
+const e=E.create(program),stamp='2026-12-26T12:00:00.000Z';
+let checks=0,combinations=0;
+const check=(fn)=>{fn();checks++};
+check(()=>assert.equal(e.ids().length,12));
+for(const id of e.ids()){
+  const spec=e.spec(id),variants=E.combinations(spec.inputs),reached=new Set();
+  for(const v of variants){
+    const a=e.evaluate(id,v),b=e.evaluate(id,v);assert.deepEqual(a,b);
+    assert.equal(a.inputs[id],undefined);assert.ok(spec.outcomes.some(o=>o.id===a.outcome));
+    assert.ok(a.observation&&a.explanation);reached.add(a.outcome);combinations++;
+  }
+  check(()=>assert.equal(reached.size,spec.outcomes.length));
+  const v=e.defaults(id),actual=e.evaluate(id,v).outcome,wrong=spec.outcomes.find(o=>o.id!==actual).id;
+  let s=e.fresh();
+  check(()=>assert.equal(e.suggest(id,s).kind,'start'));
+  s=e.record(s,id,v,wrong,90,stamp);
+  check(()=>assert.equal(e.suggest(id,s).kind,'calibrate'));
+  const next=e.suggest(id,s).next;
+  check(()=>assert.equal(spec.inputs.filter(i=>v[i.id]!==next.inputs[i.id]).length,1));
+  check(()=>assert.ok(!Object.hasOwn(next,'outcome')));
+  s=e.record(s,id,v,actual,70,stamp);
+  check(()=>assert.equal(e.outcomes(id,s).unique,1));
+  check(()=>assert.equal(e.outcomes(id,s).correct,1));
+  check(()=>assert.equal(e.suggest(id,s,'low').kind,'pause'));
+  const other=variants.find(w=>e.evaluate(id,w).outcome!==actual);
+  s=e.record(s,id,other,e.evaluate(id,other).outcome,80,stamp);
+  check(()=>assert.equal(e.outcomes(id,s).correctOutcomes,2));
+  check(()=>assert.equal(e.suggest(id,s).kind,'transfer'));
+  check(()=>assert.deepEqual(e.validateState(s),s));
+  console.log('PASS '+id+': '+variants.length+' deterministic combinations, all outcomes reachable, prediction gate, adaptation, repeat handling');
+}
+const defaults=id=>e.defaults(id);
+check(()=>assert.equal(e.evaluate('MT01',{...defaults('MT01'),tone:'uncertain'}).outcome,e.evaluate('MT01',defaults('MT01')).outcome));
+check(()=>assert.equal(e.evaluate('MT01',{...defaults('MT01'),source:'match',scope:'no'}).outcome,'unknown'));
+check(()=>assert.equal(e.evaluate('MT03',{...defaults('MT03'),data:'sensitive',necessary:'yes',destination:'local'}).outcome,'hold'));
+check(()=>assert.equal(e.evaluate('MT05',{...defaults('MT05'),goal:'clear',scope:'clear',check:'no'}).outcome,'test'));
+for(const [draft,review,total] of [['fast','quick',10],['fast','medium',25],['fast','heavy',33],['slow','quick',15],['slow','medium',30],['slow','heavy',38]]){
+ check(()=>assert.equal(e.evaluate('MT06',{draft,review}).metrics.find(x=>x.label==='Med AI').value,total));
+ check(()=>assert.equal(e.evaluate('MT06',{draft,review}).metrics.find(x=>x.label==='Spart tid').value,30-total));
+}
+check(()=>assert.equal(e.evaluate('MT08',{instruction:'injection',tools:'yes',gate:'no'}).outcome,'risk'));
+check(()=>assert.equal(e.evaluate('MT08',{instruction:'injection',tools:'yes',gate:'yes'}).outcome,'blocked'));
+check(()=>assert.equal(e.evaluate('MT09',{action:'publish',approval:'draft',version:'yes'}).outcome,'denied'));
+check(()=>assert.equal(e.evaluate('MT09',{action:'publish',approval:'publish',version:'no'}).outcome,'stale'));
+check(()=>assert.equal(e.evaluate('MT10',{receipt:'yes',check:'fail',report:'done'}).outcome,'failed'));
+check(()=>assert.equal(e.evaluate('MT12',{capacity:'low',scope:'external',authorization:'no',budget:'yes',evidence:'yes'}).outcome,'stop'));
+check(()=>assert.equal(e.evaluate('MT12',{capacity:'normal',scope:'external',authorization:'no',budget:'yes',evidence:'yes'}).outcome,'stop'));
+check(()=>assert.equal(e.evaluate('MT12',{capacity:'low',scope:'local',authorization:'no',budget:'yes',evidence:'yes'}).outcome,'small'));
+let s=e.record(e.fresh(),'MT01',defaults('MT01'),'unknown',70,stamp);
+check(()=>assert.throws(()=>e.record(s,'MT01',defaults('MT01'),null,70,stamp)));
+check(()=>assert.throws(()=>e.record(s,'MT01',defaults('MT01'),'unknown',101,stamp)));
+check(()=>assert.throws(()=>e.evaluate('MT01',{...defaults('MT01'),unexpected:'yes'})));
+check(()=>assert.throws(()=>e.evaluate('MT01',{...defaults('MT01'),source:'madeup'})));
+check(()=>assert.throws(()=>e.evaluate('constructor',{})));
+check(()=>{const x=JSON.parse(JSON.stringify(s));x.attempts.MT01[0].outcome='refuted';assert.throws(()=>e.validateState(x),/Manipulert/);});
+check(()=>{const x=JSON.parse(JSON.stringify(s));x.attempts.MT01[0].at='bad';assert.throws(()=>e.validateState(x));});
+check(()=>{const x=JSON.parse(JSON.stringify(s));x.attempts.__proto__={};Object.defineProperty(x.attempts,'__proto__',{value:[],enumerable:true});assert.throws(()=>e.validateState(x));});
+check(()=>{const p=JSON.parse(JSON.stringify(program));p.simulations[0].rules.unshift({when:{},outcome:'unknown',explanation:'x',observation:'x'});assert.throws(()=>E.create(p));});
+check(()=>{let x=e.fresh();for(let i=0;i<E.MAX;i++)x=e.record(x,'MT01',defaults('MT01'),'unknown',70,stamp);assert.throws(()=>e.record(x,'MT01',defaults('MT01'),'unknown',70,stamp));assert.equal(e.outcomes('MT01',x).total,E.MAX);});
+let map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+let controller=UI.makeController(e,storage);controller.record('MT01',defaults('MT01'),'unknown',70);
+check(()=>assert.equal(UI.makeController(e,storage).progress(),1));
+check(()=>assert.deepEqual(UI.makeController(e,storage).snapshot(),controller.snapshot()));
+let bad=UI.makeController(e,{getItem:()=>'{bad',setItem:()=>{throw Error('must not overwrite')}});
+check(()=>assert.match(bad.message(),/ikke leses/));bad.record('MT01',defaults('MT01'),'unknown',70);
+check(()=>assert.equal(bad.progress(),1));
+check(()=>assert.equal(controller.progress(),1));
+controller.reset();check(()=>assert.equal(controller.progress(),0));
+console.log('PASS '+checks+' assertions; '+combinations+' combinations; safety invariants, numeric effects, adaptive calibration, state tamper rejection, storage and bounds.');

@@ -1,0 +1,60 @@
+name: Mímir Learning Engine RC1 QA
+on:
+  pull_request:
+    paths:
+      - 'mimir-learning-*.js'
+      - 'mimir-mission-transition-program.js'
+      - 'mission-transition.*'
+      - 'tests/mimir-learning-*.js'
+      - '.github/workflows/mimir-learning-engine-qa.yml'
+      - 'styles.css'
+      - 'framework.html'
+      - 'index.html'
+      - 'privacy.html'
+      - 'tests/mission-transition-*.js'
+      - 'validate.py'
+permissions:
+  contents: read
+jobs:
+  learning-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate site and existing course
+        run: |
+          python -m pip install Pillow==11.3.0
+          python validate.py --decode
+          node tests/mission-transition-core.js
+          node tests/mimir-learning-engine-core.js
+      - name: Install supported Playwright Chromium
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Verify legacy and adaptive simulation browser flows
+        run: |
+          python -m http.server 4174 --bind 127.0.0.1 >/tmp/mimir-learning-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4174/mission-transition.html >/dev/null && break; sleep 1; done
+          node tests/mission-transition-browser.js
+          node tests/mimir-learning-engine-browser.js
+          node tests/mimir-learning-journey-browser.js
+      - name: Upload evidence screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mimir-learning-visual-qa
+          path: |
+            qa-mimir-learning/
+            qa-mission/
+          retention-days: 7
+          if-no-files-found: ignore
