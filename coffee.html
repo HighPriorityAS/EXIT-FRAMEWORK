@@ -1,0 +1,130 @@
+<!doctype html><html lang="nb"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategic Command &amp; Coffee · Autonation</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body.desk{margin:auto;background:#101619;color:#edf0e7;max-width:1000px;padding:4vw;font:17px/1.55 system-ui}
+.desk h1{font:550 clamp(35px,6vw,74px)/1.02 system-ui;letter-spacing:-.045em;margin:32px 0}
+.desk h2{font:500 25px system-ui;margin:10px 0}
+.desk :is(small,output,a){color:#ffc783;font:15px/1.5 monospace}
+.desk article,.desk details{border-top:1px solid #475355;padding:22px 0}
+.desk p{max-width:68ch;color:#c9d4d4;margin:12px 0}
+.desk :is(button,input,textarea){font:inherit;border:1px solid #587070;border-radius:5px;padding:10px;background:#192829;color:white;max-width:100%;box-sizing:border-box;margin:4px 0}
+.desk :is(button,summary){cursor:pointer}
+.desk button:hover,.desk button.primary{background:#ffc783;color:#152022}
+.desk button:disabled{opacity:.5;cursor:default}
+.desk textarea{display:block;width:100%}
+.desk label{display:block;margin:10px 0}
+.desk input[type=checkbox]{appearance:auto;width:18px;height:18px}
+#stage{position:relative;background:black;aspect-ratio:16/9;overflow:hidden}
+#stage video{width:100%;height:100%;object-fit:contain}
+#stage.flip video{transform:scaleX(-1)}
+#stage canvas{position:absolute;left:0;bottom:0;width:min(100%,520px);pointer-events:none}
+#stage:fullscreen{width:100vw;height:100vh}
+.desk summary{color:#9be0d1}
+</style>
+<body class="desk">
+<a href="autonation.html">← AUTONATION / VERKSTED 01</a>
+<h1>Strategic Command<br>&amp; Coffee</h1>
+<small>AVSLUTNINGSPROSJEKT　/　01</small>
+<p>Hold et gjestemøte, avbryt det og gjenopprett arbeidsflyten. Du skal kunne forklare hva bordet registrerte, hvem som fikk se det og hvordan du slår det av.</p>
+<details><summary>Før bygging · fire ferdigheter du skal kunne vise</summary>
+<p>01 / Reparasjon. Koble fra kortet. Bytt bare USB-kabel og gjenta samme test av porten. Flytter feilen seg med kabelen? Merk feilkilden før du vurderer å kjøpe et nytt kort. La strømforsyningen være lukket.</p>
+<p>02 / Automasjon. Tegn kjeden måling → beslutning → handling → ny måling for en plante. Bruk to målinger, tørr og våt. Fjern den siste målingen. Kan du forklare hvorfor en pumpe bør forbli av når sensoren er ukjent? Bruk samme regel for gjestebildet ved signalbrudd.</p>
+<p>03 / Digitalt forsvar. Bruk en egen testfane med et oppdiktet navn. Avvis deling først. Bekreft at ingenting vises, velg bare testfanen ved neste forsøk og stopp delingen i nettleseren. Bildet skal forsvinne.</p>
+<p>04 / Beredskap. Noter neste handling på papir. Slå av nettet, gjenskap handlingen og mål tiden før du kommer videre. Sammenlign med tiden uten lappen. Velg den enkleste løsningen som faktisk hjalp.</p>
+</details>
+<article><small>01 / BORD</small><h2>Én beslutning etter møtet</h2>
+<label>Hva skal du få avklart? <textarea id="task" rows="2" maxlength="160" placeholder="Kan gjesten lese teksten i refleksjonen?"></textarea></label>
+<button id="begin">Start økt</button> <button id="mark">Merk avbrudd</button> <button id="resume">Tilbake i drift</button>
+<p><output id="stats">Ingen aktiv økt</output></p>
+<button id="usb">Les Atom Lite via USB</button> <output id="mode">Frakoblet</output>
+<p>Valgfritt. Bruk bordskissen nederst. Kortet melder knappestatus. Det styrer aldri kamera eller deling.</p></article>
+<article><small>02 / HOLOSTREAM</small><h2>Gjesteflate</h2>
+<p>Åpne et møte i et eget vindu. Avtal visning med gjesten. Lås møtet til gjesten, skjul meldinger og velg kun møtefanen eller vinduet. Lyd går i møtet. Bruk helst mørk bakgrunn. Ingen opptak her.</p>
+<div id="stage"><video id="feed" playsinline muted autoplay></video><canvas id="hud" width="620" height="86" hidden></canvas></div>
+<button class="primary" id="share">Velg gjestevindu</button> <button id="camera">Lokal kameratest</button> <button id="flip">Speilvend</button> <button id="full">Fullskjerm</button> <button id="stop">Stopp bilde</button>
+<p><output id="signal" aria-live="polite">Av</output></p>
+<p>Velg vanlig 2D-visning på XREAL, eller bruk en separat skjerm som ligger flatt. Støtt en klar plastfront stødig omtrent 45° over skjermen med svart papp bak. Prøv med en stor bokstav og juster speilvendingen. Hold kaffe og ledninger unna oppsettet. Dette gir en refleksjon fra én synsvinkel.</p>
+</article>
+<article><small>03 / FORSTÅELSE</small><h2>Gjenta avtalen med egne ord</h2>
+<p>Øv med en fiktiv gjest. Les opp teksten og be gjesten rette den før du bekrefter. Hver endring opphever godkjenningen.</p>
+<textarea aria-label="Oppsummering" id="memo" rows="2" maxlength="400">Vi tester på nytt etter at gjesten har godkjent bildet.</textarea>
+<button id="approve">Jeg har bekreftet meningen</button> <button id="receipt" disabled>Lagre lokal kvittering</button>
+<p><output id="status">Utkast</output></p><button id="clearAll">Avslutt og tøm</button>
+<p>Kvitteringen inneholder avtaletekst, revisjon og driftsmål. Ingen video eller lyd. Nedlastede filer blir liggende når økten tømmes. Møtet har egne personverninnstillinger.</p></article>
+<details><summary>Utstyr, skisse og sluttprøve</summary>
+<p>Bruk eget bord, PC, hodetelefoner og en eksisterende møteklient. Test gjestevinduet før du kjøper noe. Fullskjerm avsluttes med Esc.</p>
+<label><input type="checkbox" value="299" checked> <a href="https://mrsmart.no/m5atom-lite-esp32-utviklingsmodul-programmerbar-knapp-id881">Atom Lite</a> · 299 kr</label>
+<label><input type="checkbox" value="79" checked> <a href="https://elkim.no/produkt/elivi-usb-a-til-usb-c-kabel-1m-usb3/">Elivi datakabel</a> · 79 kr</label>
+<label><input type="checkbox" value="49" checked> <a href="https://www.ikea.com/no/no/p/fiskbo-ramme-hvit-80300373/">FISKBO 21 × 30</a> · 49 kr. Bruk plastfronten uten film. Refleksjonskvalitet må prøves.</label>
+<output id="total"></output>
+<p>Bruk Arduino-oppsettet fra verksted 01. Skissen erstatter forrige program. Lukk seriell monitor før USB-tilkobling. Kjør fra localhost i en nettleser med Web Serial.</p>
+<button id="sketch">Hent Bordlys.ino</button>
+<p>Bestått når du har gjenopprettet visningen etter avbrudd, registrert tiden, sett at en redigering sperrer eksport og kontrollert at økten tømmes. Skriv ned hva som fortsatt krever hjelp.</p>
+</details>
+<footer lang="en">Research participation is not sold.</footer>
+<script>
+const el=id=>document.getElementById(id);
+const firmware="#include <Adafruit_NeoPixel.h>\nAdafruit_NeoPixel led(1, 27, NEO_GRB + NEO_KHZ800);\nint mode = 0;\nbool previous = HIGH, stable = HIGH;\nunsigned long changed = 0;\n\nvoid showMode() {\n  const uint32_t colors[] = {0x001800, 0x200900, 0x00001c};\n  led.setPixelColor(0, colors[mode]);\n  led.show();\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(39, INPUT);\n  led.begin();\n  showMode();\n}\n\nvoid loop() {\n  static unsigned long sent=0;\n  if(millis()-sent>=500){sent=millis();Serial.print(\"DESK\");Serial.println(mode);}\n  bool sample = digitalRead(39);\n  unsigned long now = millis();\n  if (sample != previous) {\n    previous = sample;\n    changed = now;\n  }\n  if (now - changed >= 35 && stable != sample) {\n    stable = sample;\n    if (stable == LOW) {\n      mode = (mode + 1) % 3;\n      showMode();\n    }\n  }\n}";
+let start=null,down=null,lost=0,count=0,revision=1,approved=null,stream=null,request=0,link=0,reader,port;
+function save(name,content){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function metrics(now=performance.now()){
+ return {seconds:start===null?0:Math.floor((now-start)/1000),interruptions:count,downtimeSeconds:Math.floor((lost+(down===null?0:now-down))/1000)}
+}
+function render(){
+ const m=metrics();el('stats').textContent=start===null?'Ingen aktiv økt':(down===null?'Aktiv':'Avbrutt')+' · '+m.seconds+' s · '+count+' avbrudd · '+m.downtimeSeconds+' s ute';
+ paint()
+}
+function interrupt(){if(start!==null&&down===null){down=performance.now();count++}render()}
+el('begin').onclick=()=>{if(start===null)start=performance.now();render()};
+el('mark').onclick=interrupt;
+el('resume').onclick=()=>{if(down!==null){lost+=performance.now()-down;down=null}render()};
+function stop(){
+ request++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;el('feed').srcObject=null;el('signal').textContent='Av'
+}
+async function openVideo(local){
+ stop();const token=request;
+ try{
+ const s=local?await navigator.mediaDevices.getUserMedia({video:true,audio:false}):await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+ if(token!==request){s.getTracks().forEach(t=>t.stop());return}
+ const t=s.getVideoTracks()[0];
+ if(!local&&t.getSettings().displaySurface==='monitor'){s.getTracks().forEach(t=>t.stop());throw Error()}
+ stream=s;t.onended=()=>{if(stream===s){stop();interrupt()}};
+ t.onmute=()=>{if(stream===s){stop();interrupt()}};
+ el('feed').srcObject=s;await el('feed').play();if(token===request)el('signal').textContent=local?'Lokalt kamera':'Valgt gjesteflate'
+ }catch{if(token===request){stop();el('signal').textContent='Ingen video. Velg én fane eller ett vindu i Chrome eller Edge på PC.'}}
+}
+el('share').onclick=()=>openVideo(false);el('camera').onclick=()=>openVideo(true);
+el('stop').onclick=stop;el('flip').onclick=()=>el('stage').classList.toggle('flip');
+el('full').onclick=()=>el('stage').requestFullscreen().catch(()=>el('signal').textContent='Fullskjerm utilgjengelig');
+function invalidate(){revision++;approved=null;el('receipt').disabled=true;el('status').textContent='Utkast · v'+revision}
+el('memo').oninput=invalidate;
+el('approve').onclick=()=>{const text=el('memo').value.trim();if(!text)return;approved={text,revision};el('receipt').disabled=false;el('status').textContent='Bekreftet · v'+revision};
+el('receipt').onclick=()=>{if(approved?.revision===revision&&approved.text===el('memo').value.trim())save('Bord.json',JSON.stringify({agreement:approved,metrics:metrics(),autoSendAllowed:false,...extra()},null,2))};
+function cart(){el('total').textContent=[...document.querySelectorAll('input:checked')].reduce((a,b)=>a+Number(b.value),0)+' kr før frakt · 27.12.2026'}
+document.onchange=cart;cart();el('sketch').onclick=()=>save('Bordlys.ino',firmware);
+function disconnect(){link++;reader?.cancel().catch(()=>{});el('mode').textContent='Frakoblet'}
+el('usb').onclick=async()=>{
+ if(port){disconnect();return}
+ const id=++link;let p,r;
+ try{
+ p=await navigator.serial.requestPort();if(link!==id)return;port=p;
+ await p.open({baudRate:115200});if(id!==link)return;
+ reader=r=p.readable.getReader();let pending='';const decoder=new TextDecoder();
+ while(id===link){
+ const {done,value}=await r.read();if(done||id!==link)break;
+ const lines=(pending+decoder.decode(value)).split('\n');pending=lines.pop().slice(-20);
+ for(const line of lines)if(/^DESK[012]$/.test(line.trim()))el('mode').textContent=['Ledig','Fokus','Pause'][Number(line[4])]
+ }
+ }catch{if(link===id)el('mode').textContent='Kontroller USB og port'}
+ finally{r?.releaseLock();if(p&&port===p){port=null;reader=null;await p.close().catch(()=>{});if(link===id&&!el('mode').textContent.startsWith('Kontroller'))el('mode').textContent='Frakoblet'}}
+};
+function clearDesk(){stop();disconnect();start=down=null;lost=count=0;el('memo').value=el('task').value='';invalidate();el('stage').classList.remove('flip');render()}
+el('clearAll').onclick=clearDesk;window.addEventListener('pagehide',clearDesk);
+function paint(){}
+function extra(){return {}}
+setInterval(render,1000);
+</script></body></html>
