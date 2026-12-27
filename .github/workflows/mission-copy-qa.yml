@@ -62,10 +62,15 @@ jobs:
                 ctas: [...document.querySelectorAll('.portal-hero-actions a')].map(a => a.textContent.trim()),
                 backdrop: getComputedStyle(document.querySelector('.portal-copy'),'::before').backgroundImage
               }));
-              if (result.h1 !== 1 || result.horizontalOverflow || result.ctas.length !== 1 || !result.backdrop.includes('mission-operations-map.svg')) {
+              if (result.h1 !== 1 || result.horizontalOverflow || result.ctas.length !== 2 || !result.ctas[1].includes('Mission Transition 2.0') || !result.backdrop.includes('mission-operations-map.svg')) {
                 throw new Error('Homepage QA failed at ' + width + 'px: ' + JSON.stringify(result));
               }
+              const entry = page.locator('.portal-hero-actions a[href="mission-transition.html"]');
+              if (!await entry.isVisible()) throw new Error('Mission Transition homepage entry missing at ' + width);
               await page.screenshot({ path: 'qa-mission/home-' + width + '.png' });
+              await entry.click();
+              await page.waitForURL('**/mission-transition.html');
+              if (!(await page.title()).includes('Mission Transition')) throw new Error('Course link did not open Mission Transition');
               await page.goto('http://127.0.0.1:4173/framework.html', { waitUntil: 'networkidle' });
               const plan = await page.locator('h1').textContent();
               if (!plan || !plan.includes('mission')) throw new Error('Mission Plan heading missing');
