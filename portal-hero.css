@@ -1945,3 +1945,8 @@
 .portal-hero[data-scene="final"] .portal-hero-lead{
   text-shadow:0 2px 12px rgba(0,0,0,.95), 0 1px 3px #000;
 }
+
+/* Direct course entry. Keep the approved artwork and allow both actions to reflow. */
+.portal-hero[data-scene="final"] .portal-hero-actions{width:min(100%,34rem);grid-template-columns:repeat(2,minmax(0,1fr));}
+.portal-hero[data-scene="final"] .portal-cta-secondary{white-space:normal;text-align:center;line-height:1.15;padding-inline:.6rem}
+@media(max-width:1199px){.portal-hero[data-scene="final"] .portal-hero-actions{grid-template-columns:1fr;}}
