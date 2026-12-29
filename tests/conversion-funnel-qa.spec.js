@@ -15,7 +15,7 @@ for (const width of widths) {
 
     await page.goto('/framework.html');
     await expect(page.locator('#open-core')).toContainText('Every essential tool remains open');
-    await expect(page.getByRole('link', { name: /Start your mission free/i })).toHaveAttribute('href', '30-day-control-sprint.html');
+    await expect(page.locator('#open-core').getByRole('link', { name: /Start the 30-Day Sprint/i })).toHaveAttribute('href', '30-day-control-sprint.html');
     await noOverflow(page);
 
     await page.goto('/control-sprint.html');
@@ -38,7 +38,8 @@ for (const width of widths) {
     await noOverflow(page);
 
     await page.goto('/founders.html');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('No one above anyone else');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('A record of the first 100 supporters.');
+    await expect(page.locator('.founder-lead')).toContainText('holding a number gives no authority over another person');
     await expect(page.locator('body')).toContainText('100 means 100');
     await noOverflow(page);
   });

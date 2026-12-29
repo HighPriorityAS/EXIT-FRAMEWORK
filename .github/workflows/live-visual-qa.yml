@@ -6,7 +6,7 @@ on:
     types: [completed]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   capture:
@@ -18,6 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -32,11 +33,11 @@ jobs:
       - name: Wait for production and capture visual QA
         run: |
           for i in {1..30}; do
-            if curl --fail --silent "https://theexitmission.com/?visual-qa=${GITHUB_RUN_ID}" | grep -q 'portal-hero.css?v=43'; then
+            if curl --fail --silent "https://theexitmission.com/?visual-qa=${GITHUB_RUN_ID}" | grep -q 'site.js?v=20261229-nav'; then
               break
             fi
             if [ "$i" = "30" ]; then
-              echo "Production did not expose expected hero version in time."
+              echo "Production did not expose expected navigation version in time."
               exit 1
             fi
             sleep 5
@@ -70,14 +71,14 @@ jobs:
                 hero: await desktop.locator('.portal-hero').boundingBox(),
                 primaryCTA: await primary.boundingBox(),
                 secondaryCTA: await desktop.locator('.portal-cta-secondary').boundingBox(),
-                wordmark: await desktop.locator('.portal-wordmark').boundingBox()
+                wordmark: await desktop.locator('.site-mast .brand').boundingBox()
               },
               mobile: {
                 viewport: await mobile.evaluate(() => ({ width: innerWidth, height: innerHeight })),
                 hero: await mobile.locator('.portal-hero').boundingBox(),
                 primaryCTA: await mobile.locator('.portal-cta-primary').boundingBox(),
                 secondaryCTA: await mobile.locator('.portal-cta-secondary').boundingBox(),
-                wordmark: await mobile.locator('.portal-wordmark').boundingBox()
+                wordmark: await mobile.locator('.site-mast .brand').boundingBox()
               }
             };
             require('fs').writeFileSync('qa-live/metrics.json', JSON.stringify(metrics, null, 2));
@@ -85,14 +86,10 @@ jobs:
           })().catch(err => { console.error(err); process.exit(1); });
           JS
 
-      - name: Publish screenshots to qa/live branch
-        run: |
-          git config user.name "exit-visual-qa"
-          git config user.email "actions@users.noreply.github.com"
-          cp -R qa-live /tmp/qa-live
-          git switch --orphan qa-live-output
-          git rm -rf . >/dev/null 2>&1 || true
-          cp -R /tmp/qa-live/* .
-          git add desktop-1440x900.png desktop-hover-1440x900.png mobile-390x844.png metrics.json
-          git commit -m "Live visual QA for ${{ github.event.workflow_run.head_sha }}"
-          git push origin HEAD:qa/live --force
+      - name: Attach production screenshots and layout measurements
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-visual-check
+          path: qa-live/
+          retention-days: 7
+          if-no-files-found: error

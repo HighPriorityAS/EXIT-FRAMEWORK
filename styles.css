@@ -484,12 +484,61 @@
 .mission-cycle-details summary{cursor:pointer;padding:1rem 0;color:var(--amber);font:12px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;border-top:1px solid var(--rule)}
 .mission-cycle-details[open] .detail-grid{margin-top:2rem}
 
-/* Balanced navigation: four choices in the menu, nine in the footer. */
-.mobile-menu:not(.portal-mobile-menu){grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:768px){.mobile-menu:not(.portal-mobile-menu){grid-template-columns:repeat(4,minmax(0,1fr))}}
-.footer-grid nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
-@media(min-width:768px){.footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1.2fr);gap:clamp(24px,3vw,55px)}}
-@media(max-width:767px){.footer-grid nav{gap:12px 10px}}
+/* Shared index. Keep every destination in HTML, including the course and tools. */
+.site-mast{z-index:30;background:var(--ink);--bar:104px}
+.site-mast .header-row{min-height:var(--bar);gap:clamp(18px,3vw,46px)}
+.site-mast .brand{gap:12px}
+.site-mast .brand-symbol{width:65px;height:65px}
+.site-mast .brand-line{font-size:16px;line-height:1.18}
+.site-mast .brand-tag{font-size:8px;margin-top:5px}
+.site-mast .nav{gap:clamp(18px,2.4vw,40px);display:flex;align-items:center}
+.site-mast .nav a{font-size:12px;letter-spacing:.075em;white-space:nowrap;text-decoration:none;position:relative}
+.site-mast .nav a[aria-current]::after,.site-mast .nav a:hover::after{content:"";position:absolute;bottom:5px;left:0;right:0;height:2px;background:var(--amber)}
+.site-mast .menu-toggle{display:grid;place-items:center;width:46px;height:46px;flex:none;color:var(--paper);border:1px solid var(--rule)}
+.site-mast .menu-toggle:hover,.site-mast .menu-toggle[aria-expanded="true"]{color:var(--amber);border-color:var(--amber)}
+.site-mast .menu-toggle span{width:21px;display:grid;gap:5px}
+.site-mast .menu-toggle span::before,.site-mast .menu-toggle span::after{content:"";height:2px;background:currentColor}
+.menu-toggle[aria-expanded="true"] span::before{transform:translateY(3.5px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] span::after{transform:translateY(-3.5px) rotate(-45deg)}
+.home .site-mast{position:absolute;inset:0 0 auto;background:linear-gradient(#060707f7,#060707b8 78%,transparent)}
+.home .site-mast .header-row{position:static;width:calc(100% - 2 * var(--gutter));max-width:1280px}
+.home .site-mast .nav{color:var(--paper)}
+.home .site-mast:has(.menu-toggle[aria-expanded="true"]){background:var(--ink)}
+.directory:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(18px,3vw,54px);align-content:start}
+.site-mast .directory{max-height:calc(100dvh - var(--bar));overflow:auto;overscroll-behavior:contain;padding-block:18px 28px}
+.directory-group{min-width:0}
+.directory-group strong{font:12px/1.4 var(--mono);letter-spacing:.12em;color:var(--amber);display:block;text-transform:uppercase;padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:5px}
+.directory-group a{display:flex;align-items:center;gap:6px;min-height:44px;font:16px/1.32 Arial,Helvetica,sans-serif;padding-block:7px;text-decoration:none;overflow-wrap:anywhere;color:var(--paper)}
+.directory-group a:hover,.directory-group a[aria-current]{color:#e2b36f;text-decoration:underline;text-underline-offset:4px}
+.directory-group a:focus-visible{outline-offset:-1px}
+.directory-group small{font:10px var(--mono);color:var(--amber);border:1px solid var(--rule);padding:2px 4px}
+.site-footer{padding-top:clamp(35px,4vw,62px)}
+.site-boundary{margin-top:34px;padding:22px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--rule)}
+.site-boundary p{font-size:14px;margin:0}
+.site-boundary .footer-brand{font:15px/1.6 var(--mono);color:var(--paper)}
+.site-footer .footer-bottom{margin-top:0}
+@media(max-width:1020px){.site-mast .nav{display:none}}
+@media(max-width:840px){
+ .site-mast{--bar:84px}
+ .site-mast .brand-symbol{width:52px;height:52px}
+ .site-mast .brand-line{font-size:14px}
+ .site-mast .brand-tag{font-size:7px}
+ .directory:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .directory-group a{font-size:15px}
+}
+@media(max-width:479px){
+ .directory-group a{font-size:14px}
+ .directory-group small{display:none}
+}
+@media(max-width:359px){.directory-group a{font-size:13px}.directory:not([hidden]){column-gap:12px}}
+@media(scripting:none){
+ .site-mast .menu-toggle{display:none}
+ .site-mast .nav{display:flex;flex-wrap:wrap;gap:0 20px}
+ .site-mast .header-row{flex-wrap:wrap;gap:6px;padding-block:10px}
+ .home .site-mast{position:relative;background:var(--ink)}
+ .home{overflow:auto}
+}
+
 
 /* Mission Transition — the same Exit editorial system; local learning controls. */
 .mt-entry{padding:clamp(32px,5vw,62px) 0;border-bottom:1px solid var(--rule)}

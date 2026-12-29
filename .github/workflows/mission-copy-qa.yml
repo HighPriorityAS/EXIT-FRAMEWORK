@@ -25,6 +25,7 @@ jobs:
       - name: Validate routes, assets, metadata and branding
         run: |
           python -m pip install Pillow==11.3.0
+          python navigation.py
           python validate.py --decode
           python - <<'PY'
           from pathlib import Path
@@ -73,7 +74,7 @@ jobs:
               if (!(await page.title()).includes('Mission Transition')) throw new Error('Course link did not open Mission Transition');
               await page.goto('http://127.0.0.1:4173/framework.html', { waitUntil: 'networkidle' });
               const plan = await page.locator('h1').textContent();
-              if (!plan || !plan.includes('mission')) throw new Error('Mission Plan heading missing');
+              if (plan.trim() !== 'What can you do today?') throw new Error('Mission Plan heading missing');
               if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) throw new Error('Mission Plan horizontal overflow at ' + width);
               await page.screenshot({ path: 'qa-mission/plan-' + width + '.png', fullPage: false });
               const menu = page.locator('#mobile-menu');
@@ -82,14 +83,25 @@ jobs:
               await toggle.focus();
               await page.keyboard.press('Enter');
               if (await toggle.getAttribute('aria-expanded') !== 'true' || !await menu.isVisible()) throw new Error('Menu did not open with keyboard');
-              const links = menu.locator('a');
-              const labels = await links.allTextContents();
-              if (labels.join('|') !== 'Mission Plan|Control Room|Field Notes|About') throw new Error('Unexpected menu links: ' + labels);
-              const positions = await links.evaluateAll(nodes => nodes.map(n => ({y: Math.round(n.getBoundingClientRect().top), x: Math.round(n.getBoundingClientRect().left)})));
-              const rows = new Set(positions.map(p => p.y)).size;
-              if (rows !== (width >= 768 ? 1 : 2)) throw new Error('Menu has unexpected row count at ' + width + ': ' + JSON.stringify(positions));
-              const footer = await page.locator('.footer-grid nav a').evaluateAll(nodes => nodes.map(n => ({text:n.textContent.trim(), x:Math.round(n.getBoundingClientRect().left), y:Math.round(n.getBoundingClientRect().top)})));
-              if (footer.length !== 9 || new Set(footer.map(p => p.y)).size !== 3 || new Set(footer.map(p => p.x)).size !== 3) throw new Error('Footer is not a 3 by 3 grid at ' + width + ': ' + JSON.stringify(footer));
+              const expected = [
+                'framework', 'chaos-audit', 'minimum-viable-day', 'daily-mission',
+                'control-room', '30-day-control-sprint', 'account', 'applications',
+                'mission-transition', 'articles', 'philosophy', 'lexicon',
+                'about', 'faq', 'founders', 'privacy'
+              ].map(name => name + '.html');
+              for (const directory of [menu, page.locator('.site-footer nav.directory')]) {
+                const links = await directory.locator('a').evaluateAll(nodes => nodes.map(a => ({
+                  href: a.getAttribute('href'), text: a.textContent.trim(),
+                  width: a.clientWidth, height: a.clientHeight, overflow: a.scrollWidth > a.clientWidth + 1
+                })));
+                if (links.map(a => a.href).join('|') !== expected.join('|') ||
+                    links.some(a => !a.text || !a.width || a.height < 44 || a.overflow)) {
+                  throw new Error('Unexpected directory links at ' + width + ': ' + JSON.stringify(links));
+                }
+                const columns = await directory.locator('.directory-group').evaluateAll(groups =>
+                  new Set(groups.map(g => Math.round(g.getBoundingClientRect().left))).size);
+                if (columns !== (width > 840 ? 4 : 2)) throw new Error('Unexpected directory layout at ' + width);
+              }
               await page.keyboard.press('Escape');
               if (await toggle.getAttribute('aria-expanded') !== 'false') throw new Error('Escape did not close menu');
               await page.goto('http://127.0.0.1:4173/control-room.html', { waitUntil:'networkidle' });

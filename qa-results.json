@@ -1,147 +1,94 @@
 {
-  "result": "passed",
-  "date": "2026-10-06",
-  "widths": [
+  "browser": "Chrome 159.0.8154.113",
+  "course_journey_widths": [
     390,
+    768,
     1440
   ],
-  "scope": "EXIT homepage hero v43 responsive patch",
-  "browser": "GitHub Actions Chromium with Playwright 1.55.0",
+  "date": "2026-12-29",
+  "external_requests_blocked": [
+    "cdn.jsdelivr.net"
+  ],
   "image_sha256": "6d0945b63ed840bc5918113a95add5b81535475baf92e2bd111ca68395fa4a4d",
+  "local_editorial_widths": [
+    320,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
   "mobile_image_sha256": "1b5bb9acb4920fb9b5eef57076f9075b4fb89f0ad9272ac826defe678ced48e2",
+  "navigation_checks": 174,
+  "result": "passed",
+  "scope": "Local browser checks of shared navigation and layout on all 29 public pages. No deployment, production verification or authenticated sync test.",
   "site_manifest": {
-    "philosophy.html": "0a51529ec749ee0fff35a9289b839114c231346b58a913c5ab67bcc112cef43a",
-    "control-sprint.html": "f588c9381697966bfa88a3ffc9397a45f4eb5689ad15b0e8dcde710744740854",
-    "control-room.html": "bec1caa4c0441b55115fbb23dc98236306579bad95f82e86beaf47bd88a175ee",
-    "account.html": "e70131e55cea47e158a7a358c4b76cd21d72dafa27cbce0c947826b739fcf0ee",
-    "has.html": "707768191b311629ac1025fdc8edd9ee9c96045f2391b55a2a861d3776eba02d",
-    "sprint-access.html": "e846314dd755e9d8732280b60b21106bb8a42bb985cd4f0e066d80907ee52dad",
-    "30-day-control-sprint.html": "86a761d25d0e6a664cfeab5b3e4ffb3157ec58a14afa49052af9f4eb1ee50003",
-    "chaos-audit.html": "eb8cb064f2a3f9bc1101fa5ffdee86a733d75f8603bda317407661644aa64b31",
-    "privacy.html": "5fedd0b98b680093a294fc062d2efc215bf0dbb0c5007a13ff7d1e58aedb71d7",
-    "404.html": "ec7023026fae11920bbfadf3b4eb4f4c23817f0e469c50dc7b15360659aec7e0",
-    "minimum-viable-day.html": "d1e70f18dcb766e3ad13b2c402566098c59c3a0c07fb1314b14dccd26d1a1fb8",
-    "framework.html": "843f919c078345f41607245a695e78907811696661c3cd978a9b6a59f1b4c0cb",
-    "lexicon.html": "3459821b25fef148bf3d38641ae37fa7102ade0b61a88566ca9dd1d00d8d58d4",
-    "founders.html": "325185031a4c5971534472e01c2f05297722a9f9fc1c6f3ab4ce340a51be8ed4",
-    "about.html": "dc165be10d7938b0afc15b0944b00e3dbccd9d748319e0c3c5f58ae1601f09f6",
-    "index.html": "486b37e778d1b3e21312b03bf7a2418cf23e66b4e71c8c737d0853f02987aef6",
-    "articles.html": "aed89b7ad5df8ded3681ef20745d6a8dfacd2b6ff057726131f226d9776d708a",
-    "applications.html": "4bfdbb9344a7d19bea41038c83649af164ba2300a2060b93cf55bb632aed6af0",
-    "membership.html": "9cdec2f6f07201fab7257565358e3d240fa7e5ba2e60fdd9cf439e5e9e2915ac",
-    "daily-mission.html": "934712b580a2a0ee2f157f2f0f65ca7f24a3148e5b6bbfcd9c076db51a924417",
-    "faq.html": "c23b7c8e38721906c79d607e5a0a6c96fd98cea42f26985e77e18de7ebe1bbb2",
-    "articles/proof-loop.html": "cfe271a73269245b60e872d8a7d77a423785dcef0d6b0183e766d439b26aa26a",
-    "articles/identity-is-a-daily-decision.html": "7ab35fdd26bcbfa2f81392eea45fc7203d06500175fcad194dd4d091d551104b",
-    "articles/discipline-creates-freedom.html": "88887ba0f3e06f72def5e646ca6c5595e4d81460b207d022d069dfa6e1ead0b7",
-    "articles/chaos-audit.html": "27cadb22c590742acdcd71823721dd848cc16e90a55f91c888b924c969d91fbd",
-    "articles/minimum-viable-day.html": "c14cc115635f5f4514c0c57fd6dc938e59b96a4928db3e1ec9db646cb7a88995",
-    "articles/environment-shapes-outcome.html": "f0a98848bfb5a091052982eef6f19dfdb8da871f927a1340dfd8f0280861e717",
-    "articles/chaos-is-not-random.html": "7a05f506620c14b7eef0b4e136e3b5e02551990f48fce238857f6a20c9c6d0cc",
-    "styles.css": "3989c40cf6075b9b52f49f2e9440d5ba37d5d0a1583d2306bfe71d37f0306044",
-    "portal-hero.css": "e7177210a496409fcaa8a4da375b1c41764aaa07fa24cf1fb9cc2f3d25d6e0dc",
-    "launch-loop.css": "986ed5f6d34ca59d29fb8ef4ce7cb6a480419ede51c4305347bcdfceb91f9642",
-    "site.js": "423de1477b60af10eee67a407ea127437d92f5e19222450c009a54af70ba1c33",
-    "launch-config.js": "68f4d2618dfcb1bfcb7b4506dad1d0158025674bb70b19e006b8a2cf13e78764",
-    "launch-metrics.js": "9c0df94a18e3a16640479fa07482a9d5c7b89d24e1e0af5287b8c1333fdad738",
-    "conversion.js": "38575fe87652c8d0a01b732b5660dd12de5fa362f4f626a95a517aa6e8790005",
-    "chaos-audit.js": "6f96ecdba2bff1a5ee2f991f0b08a98d96cac59f5bc7139c31a092ef3c761f79",
-    "minimum-viable-day.js": "9bce77a8df14ec9b3e6a88a1d39d89d0160b43f92fafd42a8d86082be044345f",
-    "daily-mission.js": "4b8d81bc7f22075aceb2984c5d71ed0d37651dd943946100ad3348dbb61c60f8",
+    "30-day-control-sprint.html": "f9686f36380909b2a9af6fbb60663d1603ad3912c6ef598e5a12f7c48ed2fa29",
     "30-day-control-sprint.js": "36a54e626110fdc999732f527584c5d0ebfe4ada9a7ae1c81f676dc5b76d4380",
-    "control-room.js": "95759ed2e003697acf0e3b91519b710d85d2fbe1bcce38aefc21cd225e028dc3",
-    "exit-state.js": "cf25d6c16efdf83bb23f9dbbb79ba9e73535162bd2133add9cf4c5c3af70522a",
+    "404.html": "ce334cba4fe647663473f31f26903dc08588c82c0c9a7fae08e42cf50bf66e51",
+    "CNAME": "31f138ed059660ebb718a3411c9d004171e2f15f013f37666c23b987cde6b1ab",
+    "about.html": "3c757c3fe42edc9f300208181d3098763f37d4e9b587b2ad0e2d2b43d141dac5",
+    "account.html": "5aa320baab1033e956672d55d387e9a55092cb2525fcd893afd8c3505627a461",
     "account.js": "ef10acba0dffee9a156a8ca8eb712a1ef137eb27fd9c5ba2ae3b41c7bb028c91",
-    "CNAME": "53f382ed6de27b55cf3b60df05b44cd357ad6319aa4463785148d516ab3cc1aa",
+    "applications.html": "a83caa0c6f80c525d213b49ac1e92ebb2bd603d46f5c9dcb63c25445b207c25e",
+    "articles.html": "af29857426fd7b112a25790a42e328756c8d3bd893154b549976209549243725",
+    "articles/chaos-audit.html": "903fe6d9f19ad30da4df66c6d7cd43c7c89abd17eed077353a08f554ec1acab4",
+    "articles/chaos-is-not-random.html": "5e41cc5e8266d0adbb30b8c2ba235df02f558176df8fd9607fd1f95fe34d92b8",
+    "articles/discipline-creates-freedom.html": "b6563be0327e105fa7970fe5673fb933663f495b43fb4fbdd49267c70efd4d7f",
+    "articles/environment-shapes-outcome.html": "ee70c1b3903d480d2b4a736ea93cb436ce70e6f1186b7561b631e300dbc5a3d5",
+    "articles/identity-is-a-daily-decision.html": "d66f35eac52e4740fce72e3da4d74df8436cf4bd3b421950352d17c4607b3a37",
+    "articles/minimum-viable-day.html": "595f064a18a9bfa108b13b1cbc0c6f8b188c5df5c4e0fc67f1e72740e75c8af5",
+    "articles/proof-loop.html": "f593e6602c8634a2bd42273700feff77dfd0a1a04dbca65c2a2c7714371d457b",
     "assets/exit-framework-hero-source.jpg": "aca2b26064cc3880e8722fe2d45ea877a62a1741906b573b658b7c3325def853",
-    "assets/exit-portal-hero-v22.webp": "639a9674fa61332204c39e70adb3e459da226841bf8cfb851b5157b9371174c5",
-    "assets/exit-portal-mobile-clean-v23.svg": "1adf927600185594e1eb8a73cb1325b1a0b7fbff2eefbcf443c76e7fb185e0f1",
+    "assets/exit-hero-approved-v37.webp": "16428f2895eace8d5ad6f1f5d1aed3d4e6ee9d9e2aae8b928b372b83652a41bf",
+    "assets/exit-hero-final-1088.webp": "b2bdec4ca11abf776df8496f168580965aa14ae8dabbd7233d41a7f442643859",
+    "assets/exit-hero-final-1672.webp": "0e722d149e2a7426cb29322c6b1233f58485f038eae734ccd678eeefea4d5080",
+    "assets/exit-mark.svg": "8f559da4985a9611caac64fe98cd7910cdf0ea18d9e565c8653050824e07c160",
     "assets/exit-portal-approved-desktop-v24.webp": "6d0945b63ed840bc5918113a95add5b81535475baf92e2bd111ca68395fa4a4d",
     "assets/exit-portal-approved-mobile-v24.webp": "1b5bb9acb4920fb9b5eef57076f9075b4fb89f0ad9272ac826defe678ced48e2",
-    "assets/exit-hero-approved-v37.webp": "16428f2895eace8d5ad6f1f5d1aed3d4e6ee9d9e2aae8b928b372b83652a41bf",
-    "assets/exit-hero-final-1672.webp": "0e722d149e2a7426cb29322c6b1233f58485f038eae734ccd678eeefea4d5080",
-    "assets/exit-hero-final-1088.webp": "b2bdec4ca11abf776df8496f168580965aa14ae8dabbd7233d41a7f442643859",
-    "assets/exit-mark.svg": "3dbb21fb1f90b8da7df2cc2b035ea0a25639189c49130d71a8f08c4cc8578a39",
-    "assets/ibm-plex-mono-regular.ttf": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    "assets/exit-portal-hero-v22.webp": "639a9674fa61332204c39e70adb3e459da226841bf8cfb851b5157b9371174c5",
+    "assets/exit-portal-mobile-clean-v23.svg": "b8f0da84b8d0198d628ad43dabc1a6eea3d7be6bad88d0e16b470cd064d85050",
+    "assets/ibm-plex-mono-regular.ttf": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+    "chaos-audit.html": "2be8d8ba37a20f41c23cde6672f3cd39fd3b02ab8925173ffb2676d015e69750",
+    "chaos-audit.js": "9ae8fc8b42e63820282683e314cc87da339f8b78970584239109a6608f82974d",
+    "control-room.html": "b5e8efe41e2aeea27cfb700b1841626b171c8479e2a932855369197650aad4b2",
+    "control-room.js": "95759ed2e003697acf0e3b91519b710d85d2fbe1bcce38aefc21cd225e028dc3",
+    "control-sprint.html": "a8839b879f3b50aa730efeba7fdcc1ec40ce2c1029cc7165b1c2c5283cd8c05f",
+    "conversion.js": "38575fe87652c8d0a01b732b5660dd12de5fa362f4f626a95a517aa6e8790005",
+    "daily-mission.html": "03814d87fbe33709d4f260374eb8eb0b4cba481dfc4f0d0c1372b2fc6c77e82a",
+    "daily-mission.js": "4b8d81bc7f22075aceb2984c5d71ed0d37651dd943946100ad3348dbb61c60f8",
+    "exit-state.js": "0cefaaf66a9db0e88adde731c8605d68d146df223de9512452b0c4775af9c532",
+    "faq.html": "37098fc8470225ef9a2b1092ab38873d5e098dabc38941bab9ba51ec17233c35",
+    "founders.html": "c3d9e15602d8e8b88b5174b2cde93c351fc50291f3de994b0716b0ec1cfe6d9f",
+    "framework.html": "794c2e545865e3135d5fb6a8f22b7748fcd97e6d2cbc7e4bf6f8d6abf3448299",
+    "has.html": "927b6db1c6e97fddf706a176315094a12ab5462dfd8057741289cb014c17ea41",
+    "index.html": "f7bc5d07caec7a509d2097bf001c2dfc6e2e4ba52519d0430f99c58240f7d109",
+    "launch-config.js": "6ad423c781c3a973b057ef8c0084ac06c5f0e499a4031679a678db157acb7255",
+    "launch-loop.css": "986ed5f6d34ca59d29fb8ef4ce7cb6a480419ede51c4305347bcdfceb91f9642",
+    "launch-metrics.js": "9c0df94a18e3a16640479fa07482a9d5c7b89d24e1e0af5287b8c1333fdad738",
+    "lexicon.html": "63927d8a70fe42cb3ed1fbe6d7066744b760316af45fcc13ab0fedbac8554724",
+    "membership.html": "48c878c4c4e10937313ead7fefb3777964fae3655439dbaa1516238c7b842481",
+    "mimir-learning-engine.js": "08ef204caff7dc79a46057168c8b7cd1f2d7e19b17ca42c548f87f1e23f0af94",
+    "mimir-learning-ui.js": "e13eb0d3c35f1da6df51e54efc97660167ba50e7df1988a7d0917181e1604590",
+    "mimir-mission-transition-program.js": "348b33245bbf6dc585ef8268f2983a4469b7df2ca43b64a49091ba53bfa0c08b",
+    "minimum-viable-day.html": "77194bcab6373aa578d124a0683899a417e21b81fcc347c1215d85647933a95b",
+    "minimum-viable-day.js": "9bce77a8df14ec9b3e6a88a1d39d89d0160b43f92fafd42a8d86082be044345f",
+    "mission-transition.html": "1bf5624681e266d13772b6b7d44f6867a64c912ab1c9b771f7ed1ff9393552af",
+    "mission-transition.js": "a3c07044fa26ece519aa4d02b51c1bb6fd47f7319a06b2590fcccdcb9a875a99",
+    "philosophy.html": "0c408228cac9133d5b9ec9d0378d9ae21594786490bb4459988625d52988568c",
+    "portal-hero.css": "f70171fc7bdafbda7583e0b88619c8d698450af2eaf12135f209870781174a61",
+    "privacy.html": "a7a14de546f6ccc18b1f35060375190457313c71b88ddc8d07949cea44b7d57b",
+    "site.js": "23b6b67c7f171a43e09b71f99c54eadbfb1088a4883f272d09863134f7881f58",
+    "sprint-access.html": "4bdf5e17530819d0be97a5e0d12d45be1c4bc70f3beba5d8b2c5ca043c2ee8d2",
+    "styles.css": "bf0404aaf9b39f1420e76d681770da43c54c6746e26a043e14844d095817972c"
   },
-  "site_sha256": "4d8c2112e021c157d8e5d993014720d63041813452cc35f78d1aed5df0365149",
-  "active_hero_sha256": "0e722d149e2a7426cb29322c6b1233f58485f038eae734ccd678eeefea4d5080",
-  "active_hero_dimensions": [
-    1672,
-    941
-  ],
-  "full_pixel_decode": "passed",
-  "horizontal_overflow": false,
-  "hero_interactions": {
-    "chaos_audit_link": "chaos-audit.html",
-    "framework_link": "framework.html",
-    "desktop_ctas": "passed",
-    "mobile_ctas": "passed",
-    "live_dom_copy": "passed"
-  },
-  "visual_check": "v43 production capture: at 390×844 the person and amber threshold remain visible above the complete headline, copy and both CTAs; at 1440×900 the approved desktop composition and both CTAs remain intact.",
-  "source_note": "The approved 1672×941 rainy-city hero art is unchanged. v43 bounds the mobile image row and keeps the live HTML copy in flow beneath its fade.",
-  "typography": {
-    "headline": "Iowan Old Style / Baskerville / Georgia / Times, serif",
-    "human_freedom": "same serif, italic amber",
-    "supporting_copy_and_ctas": "same serif"
-  },
-  "live_visual_qa": {
-    "captured_at": "2026-10-06T13:22:31.441Z",
-    "mobile": {
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "hero": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844
-      },
-      "primary_cta": {
-        "x": 21.4375,
-        "y": 637.03125,
-        "width": 347.125,
-        "height": 50
-      },
-      "secondary_cta": {
-        "x": 21.4375,
-        "y": 697.03125,
-        "width": 347.125,
-        "height": 50
-      },
-      "ctas_within_viewport": true
-    },
-    "desktop": {
-      "viewport": {
-        "width": 1440,
-        "height": 900
-      },
-      "hero": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900
-      },
-      "primary_cta": {
-        "x": 851.03125,
-        "y": 511.6953125,
-        "width": 204.15625,
-        "height": 50
-      },
-      "secondary_cta": {
-        "x": 1067.1875,
-        "y": 511.6953125,
-        "width": 214.375,
-        "height": 50
-      }
-    },
-    "artifacts": [
-      "qa/live/mobile-390x844.png",
-      "qa/live/desktop-1440x900.png",
-      "qa/live/desktop-hover-1440x900.png",
-      "qa/live/metrics.json"
-    ]
-  }
+  "site_sha256": "e41772fd7efb6aa2fb8e2c602139a598d88888b655926f3ee3ef9a77708c5182",
+  "widths": [
+    390,
+    430,
+    768,
+    1024,
+    1440,
+    1920
+  ]
 }
