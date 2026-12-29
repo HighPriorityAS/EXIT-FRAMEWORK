@@ -10,7 +10,7 @@ async function enter(page){
   await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
   await page.locator('a.portal-cta-primary[href="framework.html"]').click();
   await page.waitForURL('**/framework.html');
-  await page.locator('a[href="mission-transition.html"]').click();
+  await page.locator('main .mt-entry a[href="mission-transition.html"]').click();
   await page.waitForURL('**/mission-transition.html');
   await page.locator('#lockPrediction').waitFor();
 }

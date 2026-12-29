@@ -25,13 +25,15 @@ jobs:
           # Structural release validation runs before deploy. The browser-QA
           # manifest is verified against production after this deployment and
           # then re-locked in a follow-up commit.
+          python navigation.py
           python validate.py --decode
+          node build-site.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v6
       - name: Upload site
         uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: dist
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5

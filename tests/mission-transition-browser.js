@@ -15,7 +15,7 @@ const base = process.env.MT_TEST_URL || 'http://127.0.0.1:4174';
       page.on('pageerror',e=>errors.push(String(e)));
       page.on('request',r=>{if(/^https?:/.test(r.url()) && new URL(r.url()).origin!==new URL(base).origin)outbound.push(r.url())});
       await page.goto(base+'/framework.html',{waitUntil:'networkidle'});
-      const link=page.locator('a[href="mission-transition.html"]');
+      const link=page.locator('main .mt-entry a[href="mission-transition.html"]');
       assert.equal(await link.count(),1);
       await link.click();
       await page.waitForURL('**/mission-transition.html');
